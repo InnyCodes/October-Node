@@ -1,32 +1,44 @@
 import mongoose from "mongoose";
 import Product from "../models/product.js";
 import User from "../models/user.js"
+import cloudinary from "../config/cloudinary.js";
+import { validationResult } from "express-validator";
 
 export const addProduct = async (req, res) => {
-    console.log(req.file);
-    console.log(req.body);
     // Inside your addProduct controller:
-    const image = req.file.path.replace(/\\/g, "/");
-
     try {
-        const { title, description, price, stock } = req.body;
-        if (!title || !description || !price || !image || !stock) {
-            return res
-                .status(400)
-                .json({ status: false, message: "All field are Required" });
+        const image = req.file;
+        console.log(image);
+        const validate = validationResult(req);
+        if(!validate.isEmpty()){
+            return res.status(400).json({status:false, message: "Validation error", errors: validate.array()?.[0].msg})
         }
-        const product = await Product.create({
-            title,
-            description,
-            price,
-            image,
-            stock,
-            userId: req.id
-        });
+        const { title, description, price, stock } = req.body;
 
-        return res
-            .status(200)
-            .json({ status: true, message: "Product Created Successfully", product });
+        const stream = cloudinary.uploader.upload_stream(
+            { folder: "october-cohort" },
+            async (error, result) => {
+                if (error) {
+                    console.log("error_message: ", error);
+
+                    return res.status(500).json({ status: false, message: error.message })
+                }
+
+                const productData = {
+                    ...req.body,
+                    userId: req.id,
+                    image: result.secure_url,
+                    imageId: result.public_id
+                }
+
+                const product = await Product.create(productData)
+                return res
+                    .status(200)
+                    .json({ status: true, message: "Product Created Successfully", product });
+            }
+        )
+
+        stream.end(req.file.buffer)
     } catch (error) {
         console.log(error);
         return res.status(500).json({ status: false, message: error.message });
@@ -51,7 +63,7 @@ export const getAllProduct = async (req, res) => {
             });
     } catch (error) {
         +
-        console.log(error);
+            console.log(error);
         return res.status(500).json({ status: false, message: error.message });
     }
 };
@@ -119,23 +131,32 @@ export const deleteProduct = async (req, res) => {
                 .json({ status: false, message: "Invalid product id" })
         }
 
-        //    const product = await Product.findOneAndDelete({_id:productId, userId: req.id});
-        //    console.log(req.userId);
+        
+        const productData = await Product.findById(id)
+        console.log(productData.imageId);
 
-        const product = await Product.findByIdAndDelete(id)
+        cloudinary.uploader
+            .destroy(productData.imageId, { invalidate: true },
+                async (error, result) => {
+                    if (error) {
+                        console.log("Error: ", error);
 
-        // if (!product) {
-        //     return res
-        //     .status(404)
-        //     .json({status: false, message:  "Product not Found"})
-        // }
+                        return res.status(500).json({ status: false, message: error.message })
 
-        return res
-            .status(200)
-            .json({
-                status: true, message: "Product Deleted Successfully",
-                product
-            })
+                    }
+                    const product = await Product.findByIdAndDelete(id);
+                    return res
+                        .status(200)
+                        .json({
+                            status: true, message: "Product Deleted Successfully",
+                            product
+                        })
+                }
+            )
+
+
+
+       
     } catch (error) {
         console.log(error);
         return res
@@ -144,3 +165,4 @@ export const deleteProduct = async (req, res) => {
     }
 }
 
+ 

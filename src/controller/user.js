@@ -4,18 +4,24 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { userODM } from "../odm/user.js";
 import { envConfig } from "../config/envConfig.js";
+import { validationResult } from "express-validator";
 
 
 export const registerUser = async (req, res) => {
+
+     const validate  = validationResult(req)
+     if (!validate.isEmpty()) {
+        return res.status(400).json({status: false, message: "valodation error", errors: validate.array()?.[0].msg})
+     }
     const saltRounds = Number(envConfig.bcryprt.saltRounds)
     try {
         const { firstName, lastName, email, password, role } = req.body;
 
-        if (!firstName || !lastName || !email || !password ) {
-            return res
-                .status(400)
-                .json({ status: false, message: "All Field are required" });
-        }
+        // if (!firstName || !lastName || !email || !password ) {
+        //     return res
+        //         .status(400)
+        //         .json({ status: false, message: "All Field are required" });
+        // }
         const existingUser = await User.findOne({ email });
         if (existingUser) {
             return res
@@ -47,11 +53,11 @@ export const LogInUser = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        if (!email || !password) {
-            return res
-                .status(400)
-                .json({ status: false, message: "All Fields are required" })
+        const validate = validationResult(req)
+        if (!validate.isEmpty()) {
+            return res.status(400).json({status: false, message: validate.array()?.[0].msg})
         }
+      
         const existingUser = await User.findOne({ email: email.toLowerCase().trim() })
 
         if (!existingUser) {
