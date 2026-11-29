@@ -18,11 +18,13 @@ const io = new Server(server, {
     cors: {origin: '*'}
 })
 
-let usrCount = 0
+let userCount = 0
 
 io.on("connection", (Socket)=>{
-    console.log("a user connected", Socket.id);
-    Socket.emit("welcome", "Hello! You are welcome to the Group")
+    userCount++
+    const userNumber = userCount
+    console.log(`user ${userNumber} connected`, Socket.id);
+    Socket.emit("welcome", `Hello! user ${userNumber} You are welcome to the Group`)
 
     Socket.on("sender", (msg)=>{
         console.log(msg);

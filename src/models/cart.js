@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { type } from "os";
 
 const cartSchema = new.mongoose.Schema({
     user:{
@@ -7,6 +8,10 @@ const cartSchema = new.mongoose.Schema({
         unique: true,
     },
     items:{
-        product:{type: mongoose.Schema.Types.ObjectId, require: true}
+        product:{type: mongoose.Schema.Types.ObjectId, require: true},
+        quantity:{type:Number, require: true}
     }
 })
+
+const cart = mongoose.model("cart", cartSchema);
+export default cart;
