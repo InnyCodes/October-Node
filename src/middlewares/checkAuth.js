@@ -21,7 +21,7 @@ export const checkAuth = async (req, res, next) => {
             if (!existingUser) {
                 return res.status(401).json({ status: false, message: "Unauthorized" })
             }
-            req.id = payload.id
+            req.userId = payload.id
             req.role = payload.role
             next()
         } catch (error) {
@@ -30,6 +30,6 @@ export const checkAuth = async (req, res, next) => {
         }
     } catch (error) {
         console.log(error)
-        res.staus(401).json({ status: false, message: error.message })
+        return res.status(401).json({ status: false, message: error.message })
     }
 }

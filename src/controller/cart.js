@@ -1,11 +1,10 @@
-import mongoose from "mongoose";
 import Cart from "../models/cart.js"
 import Product from "../models/product.js"
 
 
 export const getCart = async (req, res) => {
     try {
-        const cart = await Cart.findOne({ user: req.userId }).populate('items.product')
+        const cart = await Cart.findOne({ user: req.userId }).populate('items.product', 'title price image')
 
         return res.status(200).json({
             status: true,
@@ -43,5 +42,11 @@ export const addToCart = async (req, res) => {
 }
 
 export const clearCart = async (req, res) => {
-    await Cart.find
+    try {
+        await Cart.findOneAndUpdate({ user: req.userId }, { items: [] })
+        return res.status(200).json({ status: true, message: 'Cart cleared' })
+    } catch (error) {
+        console.log(error)
+        return res.status(500).json({ status: false, message: 'Something went wrong' })
+    }
 }

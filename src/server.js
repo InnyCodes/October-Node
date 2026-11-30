@@ -3,6 +3,7 @@ import { connectDB } from "./config/db.js";
 import cors from "cors"
 import productRoute from "./route/product.js"
 import userRoute from "./route/user.js"
+import cartRoute from "./route/cart.js"
 import { envConfig } from "./config/envConfig.js";
 import http from 'http'
 import {Server, Socket} from "socket.io"
@@ -37,15 +38,15 @@ app.get("/", (req,res)=>{
     res.status(200).send("Welcome to October Server")
 })
 
-app.use((req, res)=>{
-    res.status(400).send("Route not found")
-})
-
 app.use("/uploads", express.static("uploads"));
-
 
 app.use("/product", productRoute)
 app.use("/auth", userRoute)
+app.use("/cart", cartRoute)
+
+app.use((req, res)=>{
+    res.status(400).send("Route not found")
+})
 
 
 connectDB();

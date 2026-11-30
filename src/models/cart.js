@@ -1,17 +1,26 @@
-import mongoose from "mongoose";
-import { type } from "os";
+import mongoose from "mongoose"
 
-const cartSchema = new.mongoose.Schema({
-    user:{
+const cartSchema = new mongoose.Schema({
+    user: {
         type: mongoose.Schema.Types.ObjectId,
-        required:true,
+        ref: 'User',
+        required: true,
         unique: true,
     },
-    items:{
-        product:{type: mongoose.Schema.Types.ObjectId, require: true},
-        quantity:{type:Number, require: true}
-    }
-})
+    items: [
+        {
+            product: {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: 'product',
+                required: true,
+            },
+            quantity: {
+                type: Number,
+                default: 1,
+                min: 1,
+            },
+        },
+    ],
+}, { timestamps: true })
 
-const cart = mongoose.model("cart", cartSchema);
-export default cart;
+export default mongoose.model('Cart', cartSchema)
