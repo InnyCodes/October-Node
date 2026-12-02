@@ -10,8 +10,8 @@ export const addProduct = async (req, res) => {
         const image = req.file;
         console.log(image);
         const validate = validationResult(req);
-        if(!validate.isEmpty()){
-            return res.status(400).json({status:false, message: "Validation error", errors: validate.array()?.[0].msg})
+        if (!validate.isEmpty()) {
+            return res.status(400).json({ status: false, message: "Validation error", errors: validate.array()?.[0].msg })
         }
         const { title, description, price, stock } = req.body;
 
@@ -131,9 +131,14 @@ export const deleteProduct = async (req, res) => {
                 .json({ status: false, message: "Invalid product id" })
         }
 
-        
+
         const productData = await Product.findById(id)
+        if (productData.userId.toString() !== req.userId) {
+            return res.status(403).json({ message: "Not allowed" });
+        }
         console.log(productData.imageId);
+
+     
 
         cloudinary.uploader
             .destroy(productData.imageId, { invalidate: true },
@@ -156,7 +161,7 @@ export const deleteProduct = async (req, res) => {
 
 
 
-       
+
     } catch (error) {
         console.log(error);
         return res
@@ -165,4 +170,3 @@ export const deleteProduct = async (req, res) => {
     }
 }
 
- 

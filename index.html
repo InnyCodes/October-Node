@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Socket Test</title>
+</head>
+<body>
+    <h2>Grouo Chat Test</h2>
+    <p id="status">Connecting ...</p>
+
+    <ul id="messages"></ul>
+
+    <form id="form">
+        <input id="input" autocomplete="off" placeholder="Type a message">
+        <button type="button" onclick="handleSendMessage()">Send</button>
+    </form>
+
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script>
+    const socket = io("ws://localhost:4000")
+
+   const statusEl = document.getElementById('status')
+    const inputEl = document.getElementById('input')
+    const messageEl = document.getElementById('messages')
+    socket.on("connect", ()=> {
+        statusEl.textContent= `A user connected`
+    })
+
+    function addMessage(text) {
+        const li = document.createElement('li');
+        li.textContent = text;
+        messageEl.appendChild(li)
+    }
+
+    function handleWelcome() {
+        socket.on("welcome",(arg) =>{
+            addMessage(arg)
+        })
+    }
+    handleWelcome()
+
+    function handleSendMessage() {
+        socket.emit("sender",
+            inputEl.value
+        )
+        inputEl.value = ''
+    }
+
+    function handleRecieved() {
+        socket.on("sender", (msg)=>{
+            addMessage(msg)
+        })
+    }
+
+    handleRecieved();
+
+  </script>
+</body>
+</html>

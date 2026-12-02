@@ -30,7 +30,7 @@ io.on("connection", (Socket)=>{
     Socket.on("sender", (msg)=>{
         console.log(msg);
 
-        io.emit("sender", msg)
+        Socket.broadcast.emit("sender", msg)
     })
 })
 

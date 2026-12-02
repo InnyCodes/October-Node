@@ -11,6 +11,6 @@ router.post("/", checkAuth, uploads.single('image'), addProductSchema, addProduc
 router.get("/", getAllProduct);
 router.get("/:id", getSingleProduct);
 router.patch("/:id", updateProductSchema , updateProduct)
-router.delete("/:id", deleteProduct)
+router.delete("/:id",checkAuth, deleteProduct)
 
 export default router;
